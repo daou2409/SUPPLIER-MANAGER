@@ -1,19 +1,23 @@
 
-// =====================================
-// SUPPLIER MANAGER
-// Connexion Supabase et gestion fournisseurs
-// =====================================
-
 const db = window.supabaseClient;
 
 let suppliers = [];
 let currentUser = null;
 let currentRole = null;
 
-// Vérifier la connexion
+function showLogin() {
+  document.getElementById("loginScreen").hidden = false;
+  document.getElementById("appShell").hidden = true;
+}
+
+function showApp() {
+  document.getElementById("loginScreen").hidden = true;
+  document.getElementById("appShell").hidden = false;
+}
+
 async function initializeSupplierManager() {
   if (!db) {
-    alert("Erreur : configuration Supabase introuvable.");
+    alert("Configuration Supabase introuvable.");
     return;
   }
 
@@ -21,24 +25,41 @@ async function initializeSupplierManager() {
 
   if (error) {
     console.error(error);
+    showLogin();
     return;
   }
 
-  currentUser = data.session?.user || null;
-
-  if (!currentUser) {
-    alert("Aucune session active. La connexion utilisateur sera ajoutée prochainement.");
-    return;
-  }
-
-  await loadProfile();
-
-  if (currentRole) {
-    await loadSuppliers();
+  if (data.session) {
+    currentUser = data.session.user;
+    await loadProfile();
+  } else {
+    showLogin();
   }
 }
 
-// Charger le profil utilisateur
+async function login(event) {
+  event.preventDefault();
+
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const message = document.getElementById("loginError");
+
+  message.textContent = "Connexion en cours...";
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message.textContent = "Identifiants incorrects ou erreur de connexion.";
+    return;
+  }
+
+  currentUser = data.user;
+  await loadProfile();
+}
+
 async function loadProfile() {
   const { data, error } = await db
     .from("profiles")
@@ -47,16 +68,28 @@ async function loadProfile() {
     .single();
 
   if (error || !data || !data.active) {
-    alert("Profil utilisateur indisponible ou désactivé.");
+    await db.auth.signOut();
+    currentUser = null;
     currentRole = null;
+    showLogin();
+    document.getElementById("loginError").textContent =
+      "Profil indisponible ou compte désactivé.";
     return;
   }
 
   currentRole = data.role;
-  console.log("Utilisateur connecté :", data.full_name, currentRole);
+  showApp();
+  await loadSuppliers();
 }
 
-// Charger les fournisseurs
+async function logout() {
+  await db.auth.signOut();
+  currentUser = null;
+  currentRole = null;
+  suppliers = [];
+  showLogin();
+}
+
 async function loadSuppliers() {
   const { data, error } = await db
     .from("suppliers")
@@ -72,13 +105,7 @@ async function loadSuppliers() {
   renderSuppliers();
 }
 
-// Ajouter un fournisseur
 async function addSupplier() {
-  if (!currentUser || !currentRole) {
-    alert("Connecte-toi avec un compte actif.");
-    return;
-  }
-
   const allowedRoles = [
     "admin",
     "daf",
@@ -86,13 +113,12 @@ async function addSupplier() {
     "procurement_assistant"
   ];
 
-  if (!allowedRoles.includes(currentRole)) {
+  if (!currentUser || !allowedRoles.includes(currentRole)) {
     alert("Tu n'as pas l'autorisation d'ajouter un fournisseur.");
     return;
   }
 
   const name = prompt("Nom du fournisseur :");
-
   if (!name || !name.trim()) return;
 
   const category = prompt("Catégorie :") || "Autre";
@@ -118,10 +144,8 @@ async function addSupplier() {
   await loadSuppliers();
 }
 
-// Afficher les fournisseurs
 function renderSuppliers() {
   const rows = document.getElementById("supplierRows");
-
   if (!rows) return;
 
   const search = (
@@ -141,17 +165,13 @@ function renderSuppliers() {
     </tr>
   `).join("");
 
-  document.getElementById("total").textContent =
-    suppliers.length;
-
+  document.getElementById("total").textContent = suppliers.length;
   document.getElementById("active").textContent =
     suppliers.filter(s => s.status === "Actif").length;
-
   document.getElementById("inactive").textContent =
     suppliers.filter(s => s.status !== "Actif").length;
 }
 
-// Protection contre l'injection HTML
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
     "&": "&amp;",
@@ -162,9 +182,10 @@ function escapeHTML(value) {
   })[c]);
 }
 
-// Fonctions accessibles depuis index.html
 window.render = renderSuppliers;
 window.addSupplier = addSupplier;
+window.logout = logout;
 
-// Démarrage
+document.getElementById("loginForm").addEventListener("submit", login);
+
 initializeSupplierManager();
