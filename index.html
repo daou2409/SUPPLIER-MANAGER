@@ -16,6 +16,69 @@ body {
   color: #263449;
 }
 
+[hidden] { display: none !important; }
+
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: #edf2f8;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 35px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px #ccd3dd;
+}
+
+.login-card h1 {
+  color: #17365d;
+  text-align: center;
+  font-size: 25px;
+}
+
+.login-card p {
+  text-align: center;
+  color: #64748b;
+}
+
+.login-card label {
+  display: block;
+  margin: 18px 0 7px;
+  font-weight: bold;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccd3dd;
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+.login-card button {
+  width: 100%;
+  margin-top: 22px;
+  padding: 14px;
+  background: #176b50;
+  color: white;
+  border: 0;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+#loginError {
+  color: #c0392b;
+  text-align: center;
+  margin-top: 15px;
+}
+
 header {
   background: #17365d;
   color: white;
@@ -28,6 +91,21 @@ header {
 }
 
 header h1 { font-size: 22px; margin: 0; }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.logout-button {
+  padding: 9px 14px;
+  border: 1px solid white;
+  background: transparent;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
 
 .layout {
   display: flex;
@@ -138,8 +216,6 @@ th { background: #f1f4f8; }
 
 .table-wrap { overflow-x: auto; }
 
-[hidden] { display: none !important; }
-
 @media(max-width:650px) {
   nav {
     width: 65px;
@@ -159,9 +235,46 @@ th { background: #f1f4f8; }
 
 <body>
 
+<!-- ECRAN DE CONNEXION -->
+<section id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <h1>SUPPLIER MANAGER</h1>
+    <p>Connectez-vous à votre espace professionnel</p>
+
+    <form id="loginForm">
+      <label for="loginEmail">Adresse e-mail</label>
+      <input
+        type="email"
+        id="loginEmail"
+        placeholder="Votre adresse e-mail"
+        autocomplete="username"
+        required
+      >
+
+      <label for="loginPassword">Mot de passe</label>
+      <input
+        type="password"
+        id="loginPassword"
+        placeholder="Votre mot de passe"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit">Se connecter</button>
+      <p id="loginError" role="alert"></p>
+    </form>
+  </div>
+</section>
+
+<!-- APPLICATION -->
+<div id="appShell" hidden>
+
 <header>
   <h1>SUPPLIER MANAGER</h1>
-  <span>Gestion professionnelle des fournisseurs</span>
+  <div class="header-actions">
+    <span>Gestion professionnelle des fournisseurs</span>
+    <button class="logout-button" onclick="logout()">Déconnexion</button>
+  </div>
 </header>
 
 <div class="layout">
@@ -239,6 +352,7 @@ th { background: #f1f4f8; }
 </section>
 
 </main>
+</div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
