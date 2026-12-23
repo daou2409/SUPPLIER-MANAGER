@@ -27,10 +27,7 @@ header {
   gap: 10px;
 }
 
-header h1 {
-  font-size: 22px;
-  margin: 0;
-}
+header h1 { font-size: 22px; margin: 0; }
 
 .layout {
   display: flex;
@@ -185,25 +182,10 @@ th { background: #f1f4f8; }
   <p>Bienvenue dans votre espace de gestion des fournisseurs.</p>
 
   <div class="cards">
-    <div class="card">
-      Total fournisseurs
-      <strong id="total">0</strong>
-    </div>
-
-    <div class="card">
-      Fournisseurs actifs
-      <strong id="active">0</strong>
-    </div>
-
-    <div class="card">
-      Fournisseurs inactifs
-      <strong id="inactive">0</strong>
-    </div>
-
-    <div class="card">
-      Dernière mise à jour
-      <strong>--</strong>
-    </div>
+    <div class="card">Total fournisseurs<strong id="total">0</strong></div>
+    <div class="card">Fournisseurs actifs<strong id="active">0</strong></div>
+    <div class="card">Fournisseurs inactifs<strong id="inactive">0</strong></div>
+    <div class="card">Dernière mise à jour<strong>--</strong></div>
   </div>
 
   <div class="panel">
@@ -214,18 +196,10 @@ th { background: #f1f4f8; }
 
 <section id="suppliers" hidden>
   <h2>Gestion des fournisseurs</h2>
-
   <div class="panel">
     <div class="actions">
-      <input
-        id="search"
-        placeholder="Rechercher un fournisseur..."
-        oninput="render()"
-      >
-
-      <button class="primary" onclick="addSupplier()">
-        + Nouveau fournisseur
-      </button>
+      <input id="search" placeholder="Rechercher un fournisseur..." oninput="render()">
+      <button class="primary" onclick="addSupplier()">+ Nouveau fournisseur</button>
     </div>
 
     <div class="table-wrap">
@@ -246,36 +220,29 @@ th { background: #f1f4f8; }
 
 <section id="documents" hidden>
   <h2>Documents fournisseurs</h2>
-  <div class="panel">
-    Gestion des contrats, agréments et documents administratifs.
-  </div>
+  <div class="panel">Gestion des contrats, agréments et documents administratifs.</div>
 </section>
 
 <section id="evaluations" hidden>
   <h2>Évaluation des fournisseurs</h2>
-  <div class="panel">
-    Suivi de la qualité, des délais et des performances.
-  </div>
+  <div class="panel">Suivi de la qualité, des délais et des performances.</div>
 </section>
 
 <section id="users" hidden>
   <h2>Gestion des utilisateurs</h2>
-  <div class="panel">
-    La création des comptes et l'attribution des rôles seront réservées aux administrateurs.
-  </div>
+  <div class="panel">La création des comptes et l'attribution des rôles seront réservées aux administrateurs.</div>
 </section>
 
 <section id="settings" hidden>
   <h2>Paramètres</h2>
-  <div class="panel">
-    Configuration de Supplier Manager.
-  </div>
+  <div class="panel">Configuration de Supplier Manager.</div>
 </section>
 
 </main>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script src="app.js"></script>
 
 <script>
